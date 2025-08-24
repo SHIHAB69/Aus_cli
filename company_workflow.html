@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Workflow - ServiceHub Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: rgba(255,255,255,0.95); padding: 20px 0; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: bold; color: #667eea; }
+        .back-btn { padding: 10px 20px; border: none; border-radius: 25px; cursor: pointer; background: #667eea; color: white; text-decoration: none; }
+        
+        .workflow-container { background: white; border-radius: 20px; margin: 40px auto; max-width: 1000px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .workflow-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; }
+        .workflow-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        
+        .progress-bar { background: #f8f9fa; padding: 20px; }
+        .progress-steps { display: flex; justify-content: space-between; align-items: center; }
+        .step-indicator { display: flex; align-items: center; }
+        .step-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 10px; }
+        .step-circle.active { background: #667eea; color: white; }
+        .step-circle.completed { background: #4CAF50; color: white; }
+        .step-circle.pending { background: #e9ecef; color: #666; }
+        .step-line { flex: 1; height: 3px; background: #e9ecef; margin: 0 10px; }
+        .step-line.completed { background: #4CAF50; }
+        
+        .workflow-content { padding: 40px; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+        
+        .form-section { background: #f8f9fa; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .form-section h3 { color: #667eea; margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        
+        .demo-panel { background: white; border: 2px solid #e9ecef; border-radius: 15px; padding: 25px; margin: 20px 0; }
+        .demo-panel h4 { color: #667eea; margin-bottom: 15px; }
+        .demo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-number { font-size: 1.5rem; font-weight: bold; color: #667eea; }
+        .stat-label { font-size: 0.9rem; color: #666; margin-top: 5px; }
+        
+        .provider-card { background: white; border: 1px solid #e9ecef; border-radius: 10px; padding: 20px; margin: 15px 0; }
+        .provider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .provider-name { font-weight: bold; }
+        .provider-rating { color: #4CAF50; font-weight: bold; }
+        .provider-details { color: #666; font-size: 0.9rem; }
+        
+        .navigation { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; }
+        .nav-btn { padding: 12px 30px; border: none; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        .nav-btn.primary { background: #667eea; color: white; }
+        .nav-btn.secondary { background: transparent; color: #667eea; border: 2px solid #667eea; }
+        
+        .payment-section { background: #e8f5e8; border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 4px solid #4CAF50; }
+        
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .progress-steps { flex-direction: column; gap: 20px; }
+            .workflow-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">ServiceHub Pro</div>
+            <a href="marketplace_demo.html" class="back-btn">← Back to Demo</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="workflow-container">
+            <div class="workflow-header">
+                <h1>🏢 Company Workflow</h1>
+                <p>Find and hire the perfect service providers for your business needs</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-steps">
+                    <div class="step-indicator">
+                        <div class="step-circle active" id="step-1-circle">1</div>
+                        <span>Registration</span>
+                    </div>
+                    <div class="step-line" id="line-1"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-2-circle">2</div>
+                        <span>Provider Search</span>
+                    </div>
+                    <div class="step-line" id="line-2"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-3-circle">3</div>
+                        <span>Job Posting</span>
+                    </div>
+                    <div class="step-line" id="line-3"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-4-circle">4</div>
+                        <span>Booking</span>
+                    </div>
+                    <div class="step-line" id="line-4"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-5-circle">5</div>
+                        <span>Review</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-content">
+                <!-- Step 1: Registration -->
+                <div class="step-content active" id="step-1">
+                    <div class="form-section">
+                        <h3>🏢 Company Account Setup</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Company Name *</label>
+                                <input type="text" name="companyName" value="Downtown Office Complex" required minlength="2">
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Person *</label>
+                                <input type="text" name="contactPerson" value="John Smith" required minlength="2">
+                            </div>
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" name="email" value="john.smith@downtown.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" name="phone" value="+1 (555) 987-6543" required pattern="[0-9\+\-\s\(\)]+">
+                            </div>
+                            <div class="form-group">
+                                <label>Company Type *</label>
+                                <select name="companyType" required>
+                                    <option value="individual">Individual</option>
+                                    <option value="small" selected>Small Business</option>
+                                    <option value="corporation">Corporation</option>
+                                    <option value="nonprofit">Non-Profit</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Primary Service Need *</label>
+                                <select name="serviceNeed" required>
+                                    <option value="cleaning" selected>Cleaning Services</option>
+                                    <option value="plumbing">Plumbing</option>
+                                    <option value="electrical">Electrical</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Business Address *</label>
+                                <input type="text" name="address" value="123 Business Ave, Downtown, NY 10001" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>🎯 Company Profile Preview</h4>
+                        <div style="display: flex; align-items: center; gap: 20px; margin: 20px 0;">
+                            <div style="width: 80px; height: 80px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">DC</div>
+                            <div>
+                                <h3>Downtown Office Complex</h3>
+                                <p>Small Business • Cleaning Services</p>
+                                <div>📍 Downtown, NY • 💰 Budget: $500-2000/month</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <div></div>
+                        <button class="nav-btn primary" onclick="nextStep(2)" type="button">Continue to Provider Search →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Provider Search -->
+                <div class="step-content" id="step-2">
+                    <div class="form-section">
+                        <h3>🔍 Find Service Providers</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Service Type</label>
+                                <select>
+                                    <option selected>Cleaning Services</option>
+                                    <option>Plumbing</option>
+                                    <option>Electrical</option>
+                                    <option>Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <select>
+                                    <option selected>Downtown</option>
+                                    <option>Midtown</option>
+                                    <option>Westside</option>
+                                    <option>All Areas</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Budget Range</label>
+                                <select>
+                                    <option>$0-100</option>
+                                    <option selected>$100-300</option>
+                                    <option>$300-500</option>
+                                    <option>$500+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Rating</label>
+                                <select>
+                                    <option>Any Rating</option>
+                                    <option selected>4.5+ Stars</option>
+                                    <option>4.0+ Stars</option>
+                                    <option>3.5+ Stars</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>👥 Available Providers (4 matches found)</h4>
+                        
+                        <div class="provider-card">
+                            <div class="provider-header">
+                                <div class="provider-name">👤 Sarah Johnson</div>
+                                <div class="provider-rating">4.9★ (127 reviews)</div>
+                            </div>
+                            <div class="provider-details">
+                                💰 $25/hour • 📍 2 miles away<br>
+                                🏢 Specializes: Office, Commercial<br>
+                                ✅ Licensed, Insured, Bonded<br>
+                                ⏰ Available: Mon-Fri, 8AM-6PM
+                            </div>
+                        </div>
+
+                        <div class="provider-card">
+                            <div class="provider-header">
+                                <div class="provider-name">👤 Mike's Cleaning</div>
+                                <div class="provider-rating">4.7★ (89 reviews)</div>
+                            </div>
+                            <div class="provider-details">
+                                💰 $22/hour • 📍 3 miles away<br>
+                                🏢 Specializes: Residential, Commercial<br>
+                                ✅ Licensed, Insured<br>
+                                ⏰ Available: Mon-Sat, 7AM-8PM
+                            </div>
+                        </div>
+
+                        <div class="provider-card">
+                            <div class="provider-header">
+                                <div class="provider-name">👤 ProClean Services</div>
+                                <div class="provider-rating">4.8★ (156 reviews)</div>
+                            </div>
+                            <div class="provider-details">
+                                💰 $28/hour • 📍 1 mile away<br>
+                                🏢 Specializes: Commercial, Industrial<br>
+                                ✅ Licensed, Insured, Bonded<br>
+                                ⏰ Available: 24/7 Emergency Service
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(1)" type="button">← Back to Registration</button>
+                        <button class="nav-btn primary" onclick="nextStep(3)" type="button">Post Job →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Job Posting -->
+                <div class="step-content" id="step-3">
+                    <div class="form-section">
+                        <h3>📋 Create Job Posting</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Job Title *</label>
+                                <input type="text" name="jobTitle" value="Office Cleaning - Downtown Complex" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Service Category *</label>
+                                <select name="serviceCategory" required>
+                                    <option value="cleaning" selected>Cleaning Services</option>
+                                    <option value="plumbing">Plumbing</option>
+                                    <option value="electrical">Electrical</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Budget Range *</label>
+                                <input type="text" name="budget" value="$150-200" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Schedule *</label>
+                                <select name="schedule" required>
+                                    <option value="onetime">One-time</option>
+                                    <option value="weekly" selected>Weekly Recurring</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Preferred Date *</label>
+                                <input type="date" name="date" value="2024-12-16" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Preferred Time *</label>
+                                <select name="time" required>
+                                    <option value="morning">Morning (8AM-12PM)</option>
+                                    <option value="afternoon">Afternoon (12PM-4PM)</option>
+                                    <option value="evening" selected>Evening (4PM-8PM)</option>
+                                    <option value="night">Night (8PM-12AM)</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Job Description *</label>
+                                <textarea name="description" required>We need professional office cleaning for our 3-floor downtown complex. 15 offices total, including common areas, kitchen, and bathrooms. Must use eco-friendly products. Weekly service preferred, Mondays 6PM-9PM. Building access provided.</textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Special Requirements</label>
+                                <textarea name="requirements">Eco-friendly cleaning products required. Must be licensed and insured. Background check preferred. Parking available on-site.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📊 Job Posting Summary</h4>
+                        <div class="demo-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">$175</div>
+                                <div class="stat-label">Average Budget</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">3h</div>
+                                <div class="stat-label">Estimated Duration</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">15</div>
+                                <div class="stat-label">Offices</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">Weekly</div>
+                                <div class="stat-label">Frequency</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(2)" type="button">← Back to Search</button>
+                        <button class="nav-btn primary" onclick="postJob()" type="button">Post Job →</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Booking & Payment -->
+                <div class="step-content" id="step-4">
+                    <div class="form-section">
+                        <h3>💳 Provider Selection & Booking</h3>
+                        <div class="demo-panel">
+                            <h4>✅ Job Posted Successfully!</h4>
+                            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #4CAF50;">
+                                <strong>Job Status:</strong><br>
+                                📋 Posted: Office Cleaning - Downtown Complex<br>
+                                👥 5 providers notified<br>
+                                ⏰ Posted 2 hours ago<br>
+                                📬 3 applications received
+                            </div>
+                        </div>
+
+                        <div class="demo-panel">
+                            <h4>📝 Provider Applications</h4>
+                            
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-name">👤 Sarah Johnson</div>
+                                    <div class="provider-rating">$140 (10% discount)</div>
+                                </div>
+                                <div class="provider-details">
+                                    ⭐ 4.9★ (127 reviews) • 📍 2 miles away<br>
+                                    📅 Available: Monday 6PM-9PM<br>
+                                    💬 "Professional cleaning with eco-friendly products. 10% discount for new clients."
+                                </div>
+                                <button class="nav-btn primary" style="margin-top: 10px;" onclick="selectProvider('Sarah Johnson')" type="button">Select & Book</button>
+                            </div>
+
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-name">👤 Mike's Cleaning</div>
+                                    <div class="provider-rating">$165</div>
+                                </div>
+                                <div class="provider-details">
+                                    ⭐ 4.7★ (89 reviews) • 📍 3 miles away<br>
+                                    📅 Available: Monday 5PM-8PM<br>
+                                    💬 "Experienced with office complexes. Can start immediately."
+                                </div>
+                            </div>
+
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-name">👤 ProClean Services</div>
+                                    <div class="provider-rating">$180</div>
+                                </div>
+                                <div class="provider-details">
+                                    ⭐ 4.8★ (156 reviews) • 📍 1 mile away<br>
+                                    📅 Available: Monday 6PM-9PM<br>
+                                    💬 "Commercial cleaning specialists. Licensed and bonded."
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-section">
+                            <h4>💳 Payment Processing</h4>
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                                <strong>Booking Confirmation:</strong><br>
+                                ✅ Provider: Sarah Johnson<br>
+                                💰 Amount: $140 (10% discount applied)<br>
+                                📅 Date: Monday, Dec 16th, 6PM-9PM<br>
+                                💳 Payment: Credit Card ****1234<br>
+                                📧 Confirmation sent to: john.smith@downtown.com
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(3)" type="button">← Back to Job Posting</button>
+                        <button class="nav-btn primary" onclick="nextStep(5)" type="button">Monitor Service →</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Service Monitoring & Review -->
+                <div class="step-content" id="step-5">
+                    <div class="form-section">
+                        <h3>📊 Service Monitoring & Review</h3>
+                        <div class="demo-panel">
+                            <h4>✅ Service Completed Successfully!</h4>
+                            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #4CAF50;">
+                                <strong>Service Summary:</strong><br>
+                                ✅ Service: Office Cleaning - Downtown Complex<br>
+                                ⏰ Duration: 2.5 hours<br>
+                                📸 Photos: Before/After uploaded<br>
+                                💰 Payment: Released to provider<br>
+                                📋 Invoice: Generated and sent
+                            </div>
+                        </div>
+
+                        <div class="demo-panel">
+                            <h4>⭐ Rate Your Experience</h4>
+                            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                                <div style="text-align: center; margin-bottom: 20px;">
+                                    <div style="font-size: 2rem; margin-bottom: 10px;">⭐⭐⭐⭐⭐</div>
+                                    <strong>5/5 Stars</strong>
+                                </div>
+                                <div class="form-group">
+                                    <label>Review</label>
+                                    <textarea>Excellent work! Sarah was professional, punctual, and thorough. The office looks spotless and she used eco-friendly products as requested. Highly recommend and will definitely book again for our weekly cleaning.</textarea>
+                                </div>
+                                <button class="nav-btn primary" style="margin-top: 10px;" onclick="submitReview()" type="button">Submit Review</button>
+                            </div>
+                        </div>
+
+                        <div class="demo-panel">
+                            <h4>📊 Service History</h4>
+                            <div class="demo-stats">
+                                <div class="stat-card">
+                                    <div class="stat-number">8</div>
+                                    <div class="stat-label">Total Jobs</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">$5,200</div>
+                                    <div class="stat-label">Total Spent</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">15</div>
+                                    <div class="stat-label">Providers Used</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">4.8★</div>
+                                    <div class="stat-label">Avg Rating</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(4)" type="button">← Back to Booking</button>
+                        <button class="nav-btn primary" onclick="completeWorkflow()" type="button">Complete Workflow</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function updateProgress() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const circle = document.getElementById(`step-${i}-circle`);
+                if (i < currentStep) {
+                    circle.className = 'step-circle completed';
+                } else if (i === currentStep) {
+                    circle.className = 'step-circle active';
+                } else {
+                    circle.className = 'step-circle pending';
+                }
+            }
+
+            for (let i = 1; i < totalSteps; i++) {
+                const line = document.getElementById(`line-${i}`);
+                if (i < currentStep) {
+                    line.className = 'step-line completed';
+                } else {
+                    line.className = 'step-line';
+                }
+            }
+        }
+
+        function showStep(step) {
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`step-${i}`).classList.remove('active');
+            }
+            document.getElementById(`step-${step}`).classList.add('active');
+            updateProgress();
+        }
+
+        function nextStep(step) {
+            // Validate current step before proceeding
+            if (currentStep === 1 && !validateCompanyForm()) {
+                return;
+            }
+            
+            if (step <= totalSteps) {
+                currentStep = step;
+                showStep(step);
+                
+                // Auto-populate data based on previous steps
+                if (step === 3) {
+                    populateJobPosting();
+                }
+            }
+        }
+
+        function prevStep(step) {
+            if (step >= 1) {
+                currentStep = step;
+                showStep(step);
+            }
+        }
+
+        function validateCompanyForm() {
+            const requiredFields = document.querySelectorAll('#step-1 [required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = '#dc3545';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '#4CAF50';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields before continuing.');
+            }
+            
+            return isValid;
+        }
+
+        function populateJobPosting() {
+            const companyName = document.querySelector('#step-1 input[name="companyName"]').value;
+            if (companyName) {
+                const jobTitle = document.querySelector('#step-3 input[name="jobTitle"]');
+                if (jobTitle && !jobTitle.value.includes(companyName)) {
+                    jobTitle.value = `Office Cleaning - ${companyName}`;
+                }
+            }
+        }
+
+        function filterProviders() {
+            const filters = {
+                serviceType: document.querySelector('#step-2 select:nth-of-type(1)').value,
+                location: document.querySelector('#step-2 select:nth-of-type(2)').value,
+                budget: document.querySelector('#step-2 select:nth-of-type(3)').value,
+                rating: document.querySelector('#step-2 select:nth-of-type(4)').value
+            };
+            
+            // Show loading state
+            const providerCards = document.querySelectorAll('.provider-card');
+            providerCards.forEach(card => {
+                card.style.opacity = '0.5';
+            });
+            
+            setTimeout(() => {
+                providerCards.forEach(card => {
+                    card.style.opacity = '1';
+                });
+                showNotification(`Found ${providerCards.length} providers matching your criteria!`);
+            }, 1000);
+        }
+
+        function selectProvider(providerName, price) {
+            showNotification(`Selected ${providerName} for ${price}. Proceeding to booking...`);
+            setTimeout(() => {
+                nextStep(4);
+            }, 1500);
+        }
+
+        function postJob() {
+            const jobTitle = document.querySelector('#step-3 input[name="jobTitle"]').value;
+            const budget = document.querySelector('#step-3 input[name="budget"]').value;
+            
+            if (!jobTitle || !budget) {
+                alert('Please fill in the job title and budget.');
+                return;
+            }
+            
+            showNotification('Job posted successfully! Notifying matching providers...');
+            setTimeout(() => {
+                nextStep(4);
+            }, 2000);
+        }
+
+        function submitReview() {
+            const review = document.querySelector('#step-5 textarea').value;
+            if (review.length < 10) {
+                alert('Please write a more detailed review.');
+                return;
+            }
+            
+            showNotification('Review submitted successfully! Thank you for your feedback.');
+            setTimeout(() => {
+                completeWorkflow();
+            }, 2000);
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed; top: 20px; right: 20px; z-index: 9999;
+                background: #4CAF50; color: white; padding: 15px 20px;
+                border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function completeWorkflow() {
+            showNotification('🎉 Congratulations! You have successfully completed the Company workflow!');
+            setTimeout(() => {
+                window.location.href = 'marketplace_demo.html';
+            }, 2000);
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                // Add change listeners to provider search filters
+                const searchFilters = document.querySelectorAll('#step-2 select');
+                searchFilters.forEach(filter => {
+                    filter.addEventListener('change', filterProviders);
+                });
+                
+                // Add click listeners to provider selection buttons
+                const selectButtons = document.querySelectorAll('.provider-card button');
+                selectButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const card = this.closest('.provider-card');
+                        const providerName = card.querySelector('.provider-name').textContent;
+                        const price = card.querySelector('.provider-rating').textContent;
+                        selectProvider(providerName, price);
+                    });
+                });
+                
+                // Add form validation
+                const formInputs = document.querySelectorAll('input, select, textarea');
+                formInputs.forEach(input => {
+                    input.addEventListener('blur', function() {
+                        if (this.hasAttribute('required') && !this.value.trim()) {
+                            this.style.borderColor = '#dc3545';
+                        } else {
+                            this.style.borderColor = '#4CAF50';
+                        }
+                    });
+                });
+            }, 100);
+        });
+
+        updateProgress();
+    </script>
+</body>
+</html>

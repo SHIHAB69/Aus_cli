@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Workflow - ServiceHub Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: rgba(255,255,255,0.95); padding: 20px 0; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: bold; color: #667eea; }
+        .back-btn { padding: 10px 20px; border: none; border-radius: 25px; cursor: pointer; background: #667eea; color: white; text-decoration: none; }
+        
+        .workflow-container { background: white; border-radius: 20px; margin: 40px auto; max-width: 1000px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .workflow-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; }
+        .workflow-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        
+        .progress-bar { background: #f8f9fa; padding: 20px; }
+        .progress-steps { display: flex; justify-content: space-between; align-items: center; }
+        .step-indicator { display: flex; align-items: center; }
+        .step-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 10px; }
+        .step-circle.active { background: #667eea; color: white; }
+        .step-circle.completed { background: #4CAF50; color: white; }
+        .step-circle.pending { background: #e9ecef; color: #666; }
+        .step-line { flex: 1; height: 3px; background: #e9ecef; margin: 0 10px; }
+        .step-line.completed { background: #4CAF50; }
+        
+        .workflow-content { padding: 40px; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+        
+        .form-section { background: #f8f9fa; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .form-section h3 { color: #667eea; margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        
+        .demo-panel { background: white; border: 2px solid #e9ecef; border-radius: 15px; padding: 25px; margin: 20px 0; }
+        .demo-panel h4 { color: #667eea; margin-bottom: 15px; }
+        .demo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-number { font-size: 1.5rem; font-weight: bold; color: #667eea; }
+        .stat-label { font-size: 0.9rem; color: #666; margin-top: 5px; }
+        
+        .application-card { background: white; border: 1px solid #e9ecef; border-radius: 10px; padding: 20px; margin: 15px 0; }
+        .application-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .applicant-name { font-weight: bold; }
+        .application-status { padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .application-details { color: #666; font-size: 0.9rem; }
+        
+        .navigation { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; }
+        .nav-btn { padding: 12px 30px; border: none; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        .nav-btn.primary { background: #667eea; color: white; }
+        .nav-btn.secondary { background: transparent; color: #667eea; border: 2px solid #667eea; }
+        .nav-btn.success { background: #4CAF50; color: white; }
+        .nav-btn.danger { background: #dc3545; color: white; }
+        
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .dashboard-card { background: #f8f9fa; border-radius: 15px; padding: 20px; border-left: 4px solid #667eea; }
+        
+        .chart-container { background: white; border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .chart-bar { background: #e9ecef; height: 20px; border-radius: 10px; margin: 10px 0; position: relative; }
+        .chart-fill { background: #667eea; height: 100%; border-radius: 10px; transition: width 0.3s ease; }
+        
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .progress-steps { flex-direction: column; gap: 20px; }
+            .workflow-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">ServiceHub Pro</div>
+            <a href="marketplace_demo.html" class="back-btn">← Back to Demo</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="workflow-container">
+            <div class="workflow-header">
+                <h1>⚙️ Admin Panel Workflow</h1>
+                <p>Complete platform management and oversight system</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-steps">
+                    <div class="step-indicator">
+                        <div class="step-circle active" id="step-1-circle">1</div>
+                        <span>User Management</span>
+                    </div>
+                    <div class="step-line" id="line-1"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-2-circle">2</div>
+                        <span>Financial</span>
+                    </div>
+                    <div class="step-line" id="line-2"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-3-circle">3</div>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="step-line" id="line-3"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-4-circle">4</div>
+                        <span>Content</span>
+                    </div>
+                    <div class="step-line" id="line-4"></div>
+                    <div class="step-indicator">
+                        <div class="step-circle pending" id="step-5-circle">5</div>
+                        <span>Monitoring</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-content">
+                <!-- Step 1: User Management -->
+                <div class="step-content active" id="step-1">
+                    <div class="form-section">
+                        <h3>👥 User Management & Verification</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Filter by Status</label>
+                                <select>
+                                    <option selected>All Applications</option>
+                                    <option>Pending Review</option>
+                                    <option>Approved</option>
+                                    <option>Rejected</option>
+                                    <option>Suspended</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>User Type</label>
+                                <select>
+                                    <option>All Users</option>
+                                    <option selected>Service Providers</option>
+                                    <option>Companies</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date Range</label>
+                                <select>
+                                    <option selected>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                    <option>Last 90 Days</option>
+                                    <option>Custom Range</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Service Category</label>
+                                <select>
+                                    <option>All Categories</option>
+                                    <option selected>Cleaning Services</option>
+                                    <option>Plumbing</option>
+                                    <option>Electrical</option>
+                                    <option>Maintenance</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📋 Provider Applications (12 pending)</h4>
+                        
+                        <div class="application-card">
+                            <div class="application-header">
+                                <div class="applicant-name">👤 Sarah Johnson</div>
+                                <div class="application-status status-pending">Pending Review</div>
+                            </div>
+                            <div class="application-details">
+                                📧 sarah.johnson@email.com • 📱 +1 (555) 123-4567<br>
+                                🏢 Service: Cleaning Services • 📍 Downtown, NY<br>
+                                📄 Documents: ID ✓, License ✓, Insurance ✓<br>
+                                ⏰ Applied: 2 hours ago
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <button class="nav-btn success" style="margin-right: 10px;" onclick="approveProvider('Sarah Johnson')" type="button">Approve</button>
+                                <button class="nav-btn danger" style="margin-right: 10px;" onclick="rejectProvider('Sarah Johnson')" type="button">Reject</button>
+                                <button class="nav-btn secondary" onclick="requestMoreInfo('Sarah Johnson')" type="button">Request More Info</button>
+                            </div>
+                        </div>
+
+                        <div class="application-card">
+                            <div class="application-header">
+                                <div class="applicant-name">👤 Mike's Cleaning</div>
+                                <div class="application-status status-approved">Approved</div>
+                            </div>
+                            <div class="application-details">
+                                📧 mike@mikescleaning.com • 📱 +1 (555) 987-6543<br>
+                                🏢 Service: Cleaning Services • 📍 Midtown, NY<br>
+                                📄 Documents: ID ✓, License ✓, Insurance ✓<br>
+                                ⏰ Approved: 1 day ago
+                            </div>
+                        </div>
+
+                        <div class="application-card">
+                            <div class="application-header">
+                                <div class="applicant-name">👤 John's Plumbing</div>
+                                <div class="application-status status-rejected">Rejected</div>
+                            </div>
+                            <div class="application-details">
+                                📧 john@plumbing.com • 📱 +1 (555) 456-7890<br>
+                                🏢 Service: Plumbing • 📍 Westside, NY<br>
+                                ❌ Missing: Insurance Certificate<br>
+                                ⏰ Rejected: 3 days ago
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📊 Verification Statistics</h4>
+                        <div class="demo-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">12</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">8</div>
+                                <div class="stat-label">Approved Today</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">2</div>
+                                <div class="stat-label">Rejected</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">85%</div>
+                                <div class="stat-label">Approval Rate</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <div></div>
+                        <button class="nav-btn primary" onclick="nextStep(2)" type="button">Continue to Financial Management →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Financial Management -->
+                <div class="step-content" id="step-2">
+                    <div class="form-section">
+                        <h3>💰 Financial Management & Analytics</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date Range</label>
+                                <select>
+                                    <option>Today</option>
+                                    <option selected>This Month</option>
+                                    <option>Last Month</option>
+                                    <option>This Quarter</option>
+                                    <option>This Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Transaction Type</label>
+                                <select>
+                                    <option selected>All Transactions</option>
+                                    <option>Commissions</option>
+                                    <option>Provider Payouts</option>
+                                    <option>Refunds</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <select>
+                                    <option selected>All Methods</option>
+                                    <option>Credit Card</option>
+                                    <option>Bank Transfer</option>
+                                    <option>Digital Wallet</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select>
+                                    <option selected>All Status</option>
+                                    <option>Completed</option>
+                                    <option>Pending</option>
+                                    <option>Failed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📈 Financial Dashboard</h4>
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h4>💰 Total Revenue</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">$45,680</div>
+                                <div style="color: #4CAF50; font-size: 0.9rem;">↑ +15% vs last month</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>💸 Platform Commission</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">$4,568</div>
+                                <div style="color: #4CAF50; font-size: 0.9rem;">10% commission rate</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>💳 Provider Payouts</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">$41,112</div>
+                                <div style="color: #666; font-size: 0.9rem;">90% to providers</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>📊 Average Transaction</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">$156</div>
+                                <div style="color: #4CAF50; font-size: 0.9rem;">↑ +8% vs last month</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📊 Revenue Breakdown</h4>
+                        <div class="chart-container">
+                            <div style="margin-bottom: 15px;">
+                                <strong>Cleaning Services</strong>
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="width: 45%;"></div>
+                                </div>
+                                <span>45% - $20,556</span>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Plumbing</strong>
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="width: 25%;"></div>
+                                </div>
+                                <span>25% - $11,420</span>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Electrical</strong>
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="width: 20%;"></div>
+                                </div>
+                                <span>20% - $9,136</span>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Maintenance</strong>
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="width: 10%;"></div>
+                                </div>
+                                <span>10% - $4,568</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(1)" type="button">← Back to User Management</button>
+                        <button class="nav-btn primary" onclick="nextStep(3)" type="button">Continue to Analytics →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Analytics & Reporting -->
+                <div class="step-content" id="step-3">
+                    <div class="form-section">
+                        <h3>📊 Analytics & Performance Reporting</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Report Type</label>
+                                <select>
+                                    <option selected>User Growth</option>
+                                    <option>Revenue Analysis</option>
+                                    <option>Service Performance</option>
+                                    <option>Geographic Data</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Time Period</label>
+                                <select>
+                                    <option>Last 7 Days</option>
+                                    <option selected>Last 30 Days</option>
+                                    <option>Last 90 Days</option>
+                                    <option>Last 12 Months</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Export Format</label>
+                                <select>
+                                    <option selected>Dashboard View</option>
+                                    <option>PDF Report</option>
+                                    <option>Excel Spreadsheet</option>
+                                    <option>CSV Data</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Compare With</label>
+                                <select>
+                                    <option selected>Previous Period</option>
+                                    <option>Same Period Last Year</option>
+                                    <option>Custom Range</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📈 User Growth Analytics</h4>
+                        <div class="demo-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">1,247</div>
+                                <div class="stat-label">Total Users</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">892</div>
+                                <div class="stat-label">Service Providers</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">355</div>
+                                <div class="stat-label">Companies</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">+23%</div>
+                                <div class="stat-label">Monthly Growth</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>🎯 Performance Metrics</h4>
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h4>📈 Job Completion Rate</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #4CAF50; margin: 10px 0;">94%</div>
+                                <div style="color: #666; font-size: 0.9rem;">156/166 jobs completed</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>⭐ Average Rating</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">4.7★</div>
+                                <div style="color: #666; font-size: 0.9rem;">Based on 1,203 reviews</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>🏆 Top Service</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">Cleaning</div>
+                                <div style="color: #666; font-size: 0.9rem;">45% of all jobs</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>📍 Top Location</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">Downtown</div>
+                                <div style="color: #666; font-size: 0.9rem;">32% of activity</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(2)" type="button">← Back to Financial</button>
+                        <button class="nav-btn primary" onclick="nextStep(4)" type="button">Continue to Content Management →</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Content Management -->
+                <div class="step-content" id="step-4">
+                    <div class="form-section">
+                        <h3>⚙️ Content & Platform Management</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Content Type</label>
+                                <select>
+                                    <option selected>Service Categories</option>
+                                    <option>Email Templates</option>
+                                    <option>Help Articles</option>
+                                    <option>Legal Documents</option>
+                                    <option>Platform Settings</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Action</label>
+                                <select>
+                                    <option selected>View All</option>
+                                    <option>Add New</option>
+                                    <option>Edit Existing</option>
+                                    <option>Delete</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select>
+                                    <option selected>All Status</option>
+                                    <option>Active</option>
+                                    <option>Inactive</option>
+                                    <option>Draft</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Updated</label>
+                                <select>
+                                    <option selected>All Time</option>
+                                    <option>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                    <option>Last 90 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📝 Service Categories Management</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <strong>Cleaning Services</strong>
+                                <div>
+                                    <button class="nav-btn secondary" style="margin-right: 10px;">Edit</button>
+                                    <button class="nav-btn danger">Delete</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                📊 45% of all jobs • 👥 234 active providers<br>
+                                💰 Average rate: $25/hour • ⭐ 4.8★ average rating
+                            </div>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <strong>Plumbing</strong>
+                                <div>
+                                    <button class="nav-btn secondary" style="margin-right: 10px;">Edit</button>
+                                    <button class="nav-btn danger">Delete</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                📊 25% of all jobs • 👥 156 active providers<br>
+                                💰 Average rate: $45/hour • ⭐ 4.6★ average rating
+                            </div>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <strong>Electrical</strong>
+                                <div>
+                                    <button class="nav-btn secondary" style="margin-right: 10px;">Edit</button>
+                                    <button class="nav-btn danger">Delete</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                📊 20% of all jobs • 👥 98 active providers<br>
+                                💰 Average rate: $60/hour • ⭐ 4.7★ average rating
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📧 Email Templates</h4>
+                        <div class="demo-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">25</div>
+                                <div class="stat-label">Total Templates</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">18</div>
+                                <div class="stat-label">Active</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">7</div>
+                                <div class="stat-label">Draft</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">1,234</div>
+                                <div class="stat-label">Sent Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(3)" type="button">← Back to Analytics</button>
+                        <button class="nav-btn primary" onclick="nextStep(5)" type="button">Continue to Monitoring →</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Platform Monitoring -->
+                <div class="step-content" id="step-5">
+                    <div class="form-section">
+                        <h3>🔍 Platform Monitoring & Support</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>System Status</label>
+                                <select>
+                                    <option selected>All Systems</option>
+                                    <option>Operational</option>
+                                    <option>Maintenance</option>
+                                    <option>Issues</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Support Tickets</label>
+                                <select>
+                                    <option selected>All Tickets</option>
+                                    <option>Open</option>
+                                    <option>In Progress</option>
+                                    <option>Resolved</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority Level</label>
+                                <select>
+                                    <option selected>All Priorities</option>
+                                    <option>Critical</option>
+                                    <option>High</option>
+                                    <option>Medium</option>
+                                    <option>Low</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Department</label>
+                                <select>
+                                    <option selected>All Departments</option>
+                                    <option>Technical</option>
+                                    <option>Billing</option>
+                                    <option>User Support</option>
+                                    <option>General</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>✅ System Status Overview</h4>
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h4>🌐 Platform Status</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #4CAF50; margin: 10px 0;">Operational</div>
+                                <div style="color: #666; font-size: 0.9rem;">All systems running normally</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>📊 Uptime</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">99.9%</div>
+                                <div style="color: #666; font-size: 0.9rem;">Last 30 days</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>⚡ Response Time</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea; margin: 10px 0;">0.8s</div>
+                                <div style="color: #666; font-size: 0.9rem;">Average load time</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <h4>🔒 Security</h4>
+                                <div style="font-size: 2rem; font-weight: bold; color: #4CAF50; margin: 10px 0;">Secure</div>
+                                <div style="color: #666; font-size: 0.9rem;">No threats detected</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>🆘 Support Tickets</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <strong>#TKT-001: Payment Processing Issue</strong>
+                                <div class="application-status status-pending">Open</div>
+                            </div>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                📧 john@company.com • 🔴 High Priority<br>
+                                💬 "Unable to process payment for job booking"<br>
+                                ⏰ Created: 2 hours ago
+                            </div>
+                            <button class="nav-btn primary" style="margin-top: 10px;" onclick="respondToTicket('TKT-001')" type="button">Respond</button>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <strong>#TKT-002: Account Verification</strong>
+                                <div class="application-status status-approved">Resolved</div>
+                            </div>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                📧 sarah@provider.com • 🟡 Medium Priority<br>
+                                💬 "Need help with document upload"<br>
+                                ⏰ Resolved: 1 day ago
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-panel">
+                        <h4>📊 Support Statistics</h4>
+                        <div class="demo-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">8</div>
+                                <div class="stat-label">Open Tickets</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">156</div>
+                                <div class="stat-label">Resolved</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">2.3h</div>
+                                <div class="stat-label">Avg Response</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">95%</div>
+                                <div class="stat-label">Satisfaction</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="nav-btn secondary" onclick="prevStep(4)" type="button">← Back to Content</button>
+                        <button class="nav-btn primary" onclick="completeWorkflow()" type="button">Complete Workflow</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function updateProgress() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const circle = document.getElementById(`step-${i}-circle`);
+                if (i < currentStep) {
+                    circle.className = 'step-circle completed';
+                } else if (i === currentStep) {
+                    circle.className = 'step-circle active';
+                } else {
+                    circle.className = 'step-circle pending';
+                }
+            }
+
+            for (let i = 1; i < totalSteps; i++) {
+                const line = document.getElementById(`line-${i}`);
+                if (i < currentStep) {
+                    line.className = 'step-line completed';
+                } else {
+                    line.className = 'step-line';
+                }
+            }
+        }
+
+        function showStep(step) {
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`step-${i}`).classList.remove('active');
+            }
+            document.getElementById(`step-${step}`).classList.add('active');
+            updateProgress();
+        }
+
+        function nextStep(step) {
+            if (step <= totalSteps) {
+                currentStep = step;
+                showStep(step);
+                
+                // Update data when moving to different sections
+                if (step === 2) {
+                    updateFinancialData();
+                } else if (step === 3) {
+                    updateAnalyticsData();
+                }
+            }
+        }
+
+        function prevStep(step) {
+            if (step >= 1) {
+                currentStep = step;
+                showStep(step);
+            }
+        }
+
+        function approveProvider(providerName) {
+            showNotification(`✅ ${providerName} has been approved successfully!`);
+            
+            // Update the application card
+            const cards = document.querySelectorAll('.application-card');
+            cards.forEach(card => {
+                if (card.querySelector('.applicant-name').textContent.includes(providerName)) {
+                    const statusElement = card.querySelector('.application-status');
+                    statusElement.textContent = 'Approved';
+                    statusElement.className = 'application-status status-approved';
+                    
+                    // Hide action buttons
+                    const buttons = card.querySelector('div[style*="margin-top: 15px"]');
+                    if (buttons) buttons.style.display = 'none';
+                }
+            });
+            
+            updateStatistics();
+        }
+
+        function rejectProvider(providerName) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (reason) {
+                showNotification(`❌ ${providerName} has been rejected. Reason: ${reason}`);
+                
+                // Update the application card
+                const cards = document.querySelectorAll('.application-card');
+                cards.forEach(card => {
+                    if (card.querySelector('.applicant-name').textContent.includes(providerName)) {
+                        const statusElement = card.querySelector('.application-status');
+                        statusElement.textContent = 'Rejected';
+                        statusElement.className = 'application-status status-rejected';
+                        
+                        // Hide action buttons
+                        const buttons = card.querySelector('div[style*="margin-top: 15px"]');
+                        if (buttons) buttons.style.display = 'none';
+                    }
+                });
+                
+                updateStatistics();
+            }
+        }
+
+        function requestMoreInfo(providerName) {
+            const info = prompt('What additional information do you need?');
+            if (info) {
+                showNotification(`📋 Information request sent to ${providerName}: ${info}`);
+            }
+        }
+
+        function updateStatistics() {
+            // Simulate updating statistics
+            const pendingCount = document.querySelector('.stat-card .stat-number');
+            if (pendingCount) {
+                let current = parseInt(pendingCount.textContent);
+                pendingCount.textContent = Math.max(0, current - 1);
+            }
+        }
+
+        function updateFinancialData() {
+            showNotification('📊 Financial data updated with latest transactions');
+            
+            // Simulate updating charts
+            const chartBars = document.querySelectorAll('.chart-fill');
+            chartBars.forEach(bar => {
+                bar.style.transition = 'width 1s ease';
+                const currentWidth = parseInt(bar.style.width);
+                bar.style.width = Math.min(100, currentWidth + Math.random() * 10) + '%';
+            });
+        }
+
+        function updateAnalyticsData() {
+            showNotification('📈 Analytics refreshed with real-time data');
+        }
+
+        function filterApplications() {
+            const status = document.querySelector('#step-1 select:nth-of-type(1)').value;
+            const userType = document.querySelector('#step-1 select:nth-of-type(2)').value;
+            
+            showNotification(`Filtering applications: ${status} ${userType}`);
+            
+            // Simulate filtering
+            const cards = document.querySelectorAll('.application-card');
+            cards.forEach(card => {
+                card.style.opacity = '0.3';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                }, 500);
+            });
+        }
+
+        function respondToTicket(ticketId) {
+            const response = prompt('Enter your response to the support ticket:');
+            if (response) {
+                showNotification(`✉️ Response sent for ticket ${ticketId}`);
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed; top: 20px; right: 20px; z-index: 9999;
+                background: #4CAF50; color: white; padding: 15px 20px;
+                border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function completeWorkflow() {
+            showNotification('🎉 Congratulations! You have successfully completed the Admin Panel workflow!');
+            setTimeout(() => {
+                window.location.href = 'marketplace_demo.html';
+            }, 2000);
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                // Add change listeners to filters
+                const filters = document.querySelectorAll('#step-1 select');
+                filters.forEach(filter => {
+                    filter.addEventListener('change', filterApplications);
+                });
+                
+                // Add click listeners to action buttons
+                const approveButtons = document.querySelectorAll('.nav-btn.success');
+                const rejectButtons = document.querySelectorAll('.nav-btn.danger');
+                const infoButtons = document.querySelectorAll('.nav-btn.secondary');
+                
+                approveButtons.forEach(button => {
+                    if (button.textContent === 'Approve') {
+                        button.addEventListener('click', function() {
+                            const card = this.closest('.application-card');
+                            const providerName = card.querySelector('.applicant-name').textContent.replace('👤 ', '');
+                            approveProvider(providerName);
+                        });
+                    }
+                });
+                
+                rejectButtons.forEach(button => {
+                    if (button.textContent === 'Reject') {
+                        button.addEventListener('click', function() {
+                            const card = this.closest('.application-card');
+                            const providerName = card.querySelector('.applicant-name').textContent.replace('👤 ', '');
+                            rejectProvider(providerName);
+                        });
+                    }
+                });
+                
+                infoButtons.forEach(button => {
+                    if (button.textContent === 'Request More Info') {
+                        button.addEventListener('click', function() {
+                            const card = this.closest('.application-card');
+                            const providerName = card.querySelector('.applicant-name').textContent.replace('👤 ', '');
+                            requestMoreInfo(providerName);
+                        });
+                    }
+                });
+            }, 100);
+        });
+
+        updateProgress();
+    </script>
+</body>
+</html>
