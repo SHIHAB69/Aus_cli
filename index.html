@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceHub Pro - Service Provider Marketplace Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeInDown 1s ease;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .project-overview {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideInUp 1s ease 0.6s both;
+        }
+
+        .project-overview h2 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .project-overview p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 1s ease both;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-card h3::before {
+            content: "✨";
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .workflow-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideInUp 1s ease 0.9s both;
+        }
+
+        .workflow-section h2 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .workflow-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 1s ease both;
+        }
+
+        .workflow-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .workflow-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .workflow-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .workflow-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .workflow-content {
+            padding: 25px;
+        }
+
+        .workflow-steps {
+            margin-bottom: 25px;
+        }
+
+        .workflow-steps h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .step-list {
+            list-style: none;
+        }
+
+        .step-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #666;
+        }
+
+        .step-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .workflow-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        .workflow-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideInUp 1s ease 1.2s both;
+        }
+
+        .demo-section h2 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .demo-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            opacity: 0.8;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .workflow-card:nth-child(1) { animation-delay: 0.1s; }
+        .workflow-card:nth-child(2) { animation-delay: 0.2s; }
+        .workflow-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header p {
+                font-size: 1.1rem;
+            }
+            
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>ServiceHub Pro</h1>
+            <p>A comprehensive service provider marketplace platform connecting skilled professionals with businesses through an automated, user-friendly system.</p>
+        </div>
+
+        <!-- Project Overview -->
+        <div class="project-overview">
+            <h2>🚀 Project Overview</h2>
+            <p>ServiceHub Pro is a modern web-based marketplace that revolutionizes how service providers (cleaners, plumbers, technicians) connect with companies. Our platform handles the entire workflow from registration to payment, eliminating manual processes and creating a seamless experience for all users.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Automated Matching</h3>
+                    <p>Smart algorithms match service providers with companies based on location, availability, skills, and requirements.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Secure Payments</h3>
+                    <p>Built-in payment processing with escrow protection, ensuring secure transactions for both parties.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Real-time Communication</h3>
+                    <p>Integrated messaging system for seamless communication between service providers and clients.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Quality Assurance</h3>
+                    <p>Review and rating system to maintain high service standards and build trust within the community.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Admin Dashboard</h3>
+                    <p>Comprehensive admin panel for platform management, user verification, and financial oversight.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Mobile Responsive</h3>
+                    <p>Fully responsive design that works seamlessly across all devices and screen sizes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Workflows -->
+        <div class="workflow-section">
+            <h2>👥 User Workflows</h2>
+            <div class="workflow-grid">
+                <div class="workflow-card">
+                    <div class="workflow-header">
+                        <h3>👨‍💼 Service Provider</h3>
+                        <p>Professional service providers looking for work opportunities</p>
+                    </div>
+                    <div class="workflow-content">
+                        <div class="workflow-steps">
+                            <h4>Workflow Steps:</h4>
+                            <ul class="step-list">
+                                <li>Profile Setup & Verification</li>
+                                <li>Job Discovery & Search</li>
+                                <li>Job Application & Proposals</li>
+                                <li>Service Delivery & Communication</li>
+                                <li>Earnings & Reviews</li>
+                            </ul>
+                        </div>
+                        <a href="provider_workflow.html" class="workflow-btn">Start Provider Workflow →</a>
+                    </div>
+                </div>
+
+                <div class="workflow-card">
+                    <div class="workflow-header">
+                        <h3>🏢 Company</h3>
+                        <p>Businesses seeking reliable service providers</p>
+                    </div>
+                    <div class="workflow-content">
+                        <div class="workflow-steps">
+                            <h4>Workflow Steps:</h4>
+                            <ul class="step-list">
+                                <li>Company Registration</li>
+                                <li>Provider Search & Discovery</li>
+                                <li>Job Posting & Requirements</li>
+                                <li>Provider Selection & Booking</li>
+                                <li>Service Review & Payment</li>
+                            </ul>
+                        </div>
+                        <a href="company_workflow.html" class="workflow-btn">Start Company Workflow →</a>
+                    </div>
+                </div>
+
+                <div class="workflow-card">
+                    <div class="workflow-header">
+                        <h3>⚙️ Admin Panel</h3>
+                        <p>Platform administrators managing the marketplace</p>
+                    </div>
+                    <div class="workflow-content">
+                        <div class="workflow-steps">
+                            <h4>Workflow Steps:</h4>
+                            <ul class="step-list">
+                                <li>User Management & Verification</li>
+                                <li>Financial Management & Tracking</li>
+                                <li>Analytics & Reporting</li>
+                                <li>Content Management</li>
+                                <li>Platform Monitoring</li>
+                            </ul>
+                        </div>
+                        <a href="admin_workflow.html" class="workflow-btn">Start Admin Workflow →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Section -->
+        <div class="demo-section">
+            <h2>🎯 Interactive Demo</h2>
+            <p style="text-align: center; margin-bottom: 30px; font-size: 1.1rem; color: #666;">
+                Experience the complete platform functionality with our interactive demo that showcases all features and user workflows.
+            </p>
+            <div style="text-align: center;">
+                <a href="marketplace_demo.html" class="demo-btn">🚀 Launch Full Demo</a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>ServiceHub Pro</strong> - Service Provider Marketplace Platform</p>
+            <p>A comprehensive solution for connecting service providers with businesses</p>
+            
+            <div class="tech-stack">
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">JavaScript</span>
+                <span class="tech-badge">Responsive Design</span>
+                <span class="tech-badge">Modern UI/UX</span>
+            </div>
+            
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                This is a proof-of-concept demo showcasing the platform's user workflows and features.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
